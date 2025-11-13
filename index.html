@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Monitoring Dashboard - Emmanuel Chukwuka</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 min-h-screen">
+    <div class="p-6 max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl shadow-2xl p-6 mb-6 animate-fade-in">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                <div>
+                    <h1 class="text-4xl font-bold text-white mb-2 flex items-center gap-3">
+                        <svg class="text-yellow-300" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                        </svg>
+                        Energy Monitoring Dashboard
+                    </h1>
+                    <p class="text-blue-100">Real-time energy consumption and generation tracking</p>
+                </div>
+                <div class="text-right">
+                    <div class="text-white text-sm mb-1">Current Time</div>
+                    <div id="current-time" class="text-2xl font-mono text-yellow-300"></div>
+                    <div id="current-date" class="text-blue-200 text-sm"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500 animate-fade-in">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-gray-600 text-sm font-semibold">Total Consumption</h3>
+                    <svg class="text-blue-500" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+                        <line x1="12" y1="2" x2="12" y2="12"></line>
+                    </svg>
+                </div>
+                <div id="total-consumption" class="text-3xl font-bold text-gray-800">11.8 kW</div>
+                <div class="flex items-center mt-2 text-sm text-red-600">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mr-1">
+                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                        <polyline points="17 6 23 6 23 12"></polyline>
+                    </svg>
+                    <span>+12% from yesterday</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500 animate-fade-in" style="animation-delay: 0.1s">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-gray-600 text-sm font-semibold">Solar Generation</h3>
+                    <svg class="text-green-500" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                </div>
+                <div id="total-generation" class="text-3xl font-bold text-gray-800">4.2 kW</div>
+                <div class="flex items-center mt-2 text-sm text-green-600">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mr-1">
+                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                        <polyline points="17 6 23 6 23 12"></polyline>
+                    </svg>
+                    <span>+8% efficiency</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-orange-500 animate-fade-in" style="animation-delay: 0.2s">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-gray-600 text-sm font-semibold">Net Usage</h3>
+                    <svg class="text-orange-500" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M12 1v6m0 6v6m5.2-13.2l-4.2 4.2m0 6l4.2 4.2M23 12h-6m-6 0H1m18.2 5.2l-4.2-4.2m-6 0l-4.2 4.2"></path>
+                    </svg>
+                </div>
+                <div id="net-usage" class="text-3xl font-bold text-gray-800">7.6 kW</div>
+                <div class="flex items-center mt-2 text-sm text-orange-600">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mr-1">
+                        <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+                        <polyline points="17 18 23 18 23 12"></polyline>
+                    </svg>
+                    <span>-5% from yesterday</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-purple-500 animate-fade-in" style="animation-delay: 0.3s">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-gray-600 text-sm font-semibold">Estimated Cost</h3>
+                    <svg class="text-purple-500" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                </div>
+                <div id="estimated-cost" class="text-3xl font-bold text-gray-800">$21.89</div>
+                <div class="flex items-center mt-2 text-sm text-gray-600">
+                    <span>Today @ $0.12/kWh</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Hourly Consumption Chart -->
+            <div class="bg-white rounded-xl shadow-lg p-6 animate-fade-in" style="animation-delay: 0.4s">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                    <svg class="text-blue-600" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                        <polyline points="17 6 23 6 23 12"></polyline>
+                    </svg>
+                    Hourly Energy Flow
+                </h3>
+                <div class="chart-container">
+                    <canvas id="hourly-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Device Distribution -->
+            <div class="bg-white rounded-xl shadow-lg p-6 animate-fade-in" style="animation-delay: 0.5s">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                    <svg class="text-purple-600" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                    Consumption by Device
+                </h3>
+                <div class="chart-container">
+                    <canvas id="pie-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Cost & Device Status -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Monthly Cost Trend -->
+            <div class="lg:col-span-2 bg-white rounded-xl shadow-lg p-6 animate-fade-in" style="animation-delay: 0.6s">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                    <svg class="text-green-600" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    Monthly Cost Trend
+                </h3>
+                <div class="chart-container" style="height: 280px;">
+                    <canvas id="bar-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Device Status -->
+            <div class="bg-white rounded-xl shadow-lg p-6 animate-fade-in" style="animation-delay: 0.7s">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Device Status</h3>
+                <div id="device-status" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-8 bg-gradient-to-r from-slate-800 to-slate-900 rounded-xl shadow-lg p-6 text-center animate-fade-in" style="animation-delay: 0.8s">
+            <p class="text-white text-lg mb-2">
+                <strong>Portfolio Project by Emmanuel Chukwuka</strong>
+            </p>
+            <p class="text-gray-300 text-sm">
+                Full-Stack Energy Monitoring Dashboard | HTML5 • Chart.js • Tailwind CSS
+            </p>
+            <p class="text-gray-400 text-xs mt-2">
+                📧 chukaemma92@gmail.com | 📱 08131840201
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Device data
+        const devices = [
+            { id: 'solar', name: 'Solar Panels', status: 'active', power: 4.2, color: '#f59e0b' },
+            { id: 'hvac', name: 'HVAC System', status: 'active', power: 3.8, color: '#3b82f6' },
+            { id: 'lighting', name: 'Lighting', status: 'active', power: 1.5, color: '#8b5cf6' },
+            { id: 'equipment', name: 'Equipment', status: 'active', power: 2.3, color: '#10b981' },
+        ];
+
+        // Update time
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = now.toLocaleTimeString();
+            document.getElementById('current-date').textContent = now.toLocaleDateString();
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // Render device status
+        function renderDeviceStatus() {
+            const container = document.getElementById('device-status');
+            container.innerHTML = devices.map(device => `
+                <div class="border-l-4 pl-4 py-2" style="border-color: ${device.color}">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-semibold text-gray-700">${device.name}</span>
+                        <span class="px-2 py-1 bg-green-100 text-green-700 text-xs rounded-full">Active</span>
+                    </div>
+                    <div class="text-2xl font-bold" style="color: ${device.color}">
+                        ${device.power} kW
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                        <div class="h-2 rounded-full" style="width: ${(device.power / 5) * 100}%; background-color: ${device.color}"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        renderDeviceStatus();
+
+        // Hourly Chart
+        const hourlyData = {
+            labels: ['00:00', '03:00', '06:00', '09:00', '12:00', '15:00', '18:00', '21:00'],
+            datasets: [
+                {
+                    label: 'Consumption',
+                    data: [2.1, 1.8, 3.2, 5.4, 7.2, 6.8, 8.1, 5.5],
+                    borderColor: '#ef4444',
+                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                },
+                {
+                    label: 'Generation',
+                    data: [0, 0, 1.5, 4.2, 6.8, 5.5, 2.3, 0],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }
+            ]
+        };
+
+        new Chart(document.getElementById('hourly-chart'), {
+            type: 'line',
+            data: hourlyData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: 'kW' }
+                    }
+                }
+            }
+        });
+
+        // Pie Chart
+        const pieData = {
+            labels: ['HVAC', 'Lighting', 'Equipment', 'Others'],
+            datasets: [{
+                data: [35, 20, 30, 15],
+                backgroundColor: ['#3b82f6', '#8b5cf6', '#10b981', '#6b7280'],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        };
+
+        new Chart(document.getElementById('pie-chart'), {
+            type: 'pie',
+            data: pieData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right' }
+                }
+            }
+        });
+
+        // Bar Chart
+        const barData = {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            datasets: [{
+                label: 'Cost (USD)',
+                data: [1200, 1100, 1350, 1280, 1450, 1520],
+                backgroundColor: '#3b82f6',
+                borderRadius: 8,
+                borderSkipped: false
+            }]
+        };
+
+        new Chart(document.getElementById('bar-chart'), {
+            type: 'bar',
+            data: barData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: 'USD' }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
